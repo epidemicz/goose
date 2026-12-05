@@ -271,6 +271,13 @@ struct Workspace {
         return true;
     }
 
+    // Whether any root has a completed analysis to answer from.
+    bool HasAnalysis() const {
+        for (auto &r : roots)
+            if (r->analysis) return true;
+        return false;
+    }
+
     // Analyzes every dirty root now, its debounce not waited out, so that a
     // request is answered from the documents as they stand when it arrives
     // rather than from the analysis before their last change, or from none
