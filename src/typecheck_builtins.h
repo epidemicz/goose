@@ -3795,6 +3795,10 @@ inline void TypeCheck::ApplyCalleeLiveShrinks(Node *at, FnSpec *spec, vector<Val
 // in the cycle's first round.
 inline void TypeCheck::ApplyCalleeShrinks(Node *at, FnSpec *spec, vector<Val> &argvals,
                                           string_view name, const vector<Node *> &argnodes) {
+    // A request arriving during an analysis cancels it; this is the long
+    // pole of a check, so poll here and per hit below rather than only at
+    // the checker's sparse sites.
+    ast.CheckCancel();
     // The callee may store into what the caller emptied in ways no event
     // shows (a store of its own unrecorded, one of a nested function's
     // re-applied in place), so a kill of the caller's outlasts a call only
@@ -4039,7 +4043,10 @@ inline void TypeCheck::ApplyCalleeShrinks(Node *at, FnSpec *spec, vector<Val> &a
         }
         return judged;
     };
-    for (auto &h : hits) apply(h, judge(h));
+    for (auto &h : hits) {
+        ast.CheckCancel();
+        apply(h, judge(h));
+    }
     ApplyCalleeLiveShrinks(at, spec, argvals, name);
 }
 

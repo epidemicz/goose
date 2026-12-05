@@ -136,7 +136,7 @@ struct Transport {
                 continue;
             }
             if (msg.method == "textDocument/didChange" || msg.method == "textDocument/didOpen" ||
-                msg.method == "textDocument/didClose")
+                msg.method == "textDocument/didClose" || !msg.id.empty())
                 cancel.store(true, memory_order_relaxed);
             queue.push_back(std::move(msg));
             cv.notify_all();
