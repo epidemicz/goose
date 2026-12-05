@@ -138,7 +138,10 @@ struct Server {
             RespondError(m, -32800, "the request was cancelled");
             return true;
         }
-        if (!m.id.empty() && AsksAboutDocuments(method)) ws.Settle();
+        // Answer a lookup from the last analysis when there is one; the
+        // debounced analysis refreshes it. Settle only for the very first
+        // analysis, so a lookup never waits on a full re-analysis.
+        if (!m.id.empty() && AsksAboutDocuments(method) && !ws.HasAnalysis()) ws.Settle();
         if (method == "initialize") {
             auto options = p.Get("initializationOptions");
             ws.Configure(options);
